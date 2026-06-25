@@ -1,0 +1,7 @@
+#export
+@add = (%lhs int, %rhs int) -> int
+{
+	%res = add %lhs %rhs
+	ret %res
+}
+
