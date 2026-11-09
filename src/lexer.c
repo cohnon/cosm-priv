@@ -1,4 +1,4 @@
-#include "ir_parse.h"
+#include <lexer.h>
 
 #include <iso646.h>
 #include <stdbool.h>

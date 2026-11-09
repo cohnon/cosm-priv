@@ -1,66 +1,40 @@
 #ifndef COSM_H
 #define COSM_H
 
-#include "util.h"
+typedef struct cm_module cm_Module;
 
-/* ( TYPES ) */
-typedef enum COSM_TypeTag {
-	COSM_TYPE_UNIT,
-	COSM_TYPE_INT,
-	COSM_TYPE_FUNCTION,
-} COSM_TypeTag;
+typedef int cm_TypeID;
+typedef int cm_VariableID;
+typedef int cm_FunctionID;
+typedef int cm_BlockID;
+typedef int cm_ValueID;
 
-typedef struct COSM_Type {
-	COSM_TypeTag tag;
-	union {
-		long ref;
-	};
-} COSM_Type;
+cm_Module *cm_module_init();
+void cm_module_deinit(cm_Module *mod);
 
-/* ( INSTRUCTIONS ) */
-typedef struct COSM_Label {
-	char *name;
-	int offset;
-} COSM_Label;
+/* ( Types ) */
+typedef enum {
+  CM_TYPE_NIL = 0,
+  CM_TYPE_INT,
+} cm_TypeTag;
 
-typedef enum COSM_InsnTag {
-	COSM_INSN_RET,
-	COSM_INSN_ADD_OVFL,
-} COSM_InsnTag;
+cm_TypeID cm_type_tup(cm_Module *mod);
+void cm_type_body(cm_Module *mod, cm_TypeID ty, cm_TypeID body[], int body_len);
 
-typedef struct COSM_Insn {
-	COSM_InsnTag tag;
-	char *name;
-	struct COSM_Insn *args[2];
-} COSM_Insn;
+cm_TypeID cm_type_fn(cm_Module *mod, cm_TypeID in, cm_TypeID out);
 
-/* ( FUNCTIONS ) */
-typedef struct COSM_FuncParam {
-	char *name;
-	COSM_Type type;
-} COSM_FuncParam;
+/* ( Variables ) */
+cm_VariableID cm_variable_create(cm_Module *mod, char *sym, cm_TypeID ty);
 
-typedef struct COSM_FuncSignature {
-	COSM_List(COSM_FuncParam) in;
-	COSM_List(COSM_FuncParam) out;
-} COSM_FuncSignature;
+/* ( Functions ) */
+cm_FunctionID cm_function_create(cm_Module *mod, char *sym, cm_TypeID ty);
+cm_BlockID cm_block_create(cm_Module *mod, cm_FunctionID fn);
 
-typedef struct COSM_Func {
-	char *name;
-	COSM_FuncSignature sig;
-	COSM_List(COSM_Insn) insns;
-	COSM_List(COSM_Label) labels;
-} COSM_Func;
+/* ( Instructions ) */
+typedef enum {
+  CM_INSN_ADD,
+} cm_InsnTag;
 
-/* ( PROGRAM ) */
-typedef struct COSM_Program {
-	COSM_List(COSM_Func *) funcs;
-} COSM_Program;
-
-/* ( API ) */
-COSM_ERROR cosm_parse_text(const char *path, COSM_Program *out_prog);
-COSM_ERROR cosm_parse_prog(const char *path, COSM_Program *out_prog);
-COSM_ERROR cosm_verify(COSM_Program *prog);
-COSM_ERROR cosm_run(COSM_Program *prog);
+cm_ValueID cm_instruction_insert(cm_Module *mod, cm_BlockID blk, cm_InsnTag insn, cm_ValueID op0, cm_ValueID op1);
 
 #endif

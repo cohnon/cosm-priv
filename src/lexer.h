@@ -1,5 +1,5 @@
-#ifndef COSM_IR_PARSE_H
-#define COSM_IR_PARSE_H
+#ifndef COSM_LEXER_H
+#define COSM_LEXER_H
 
 #include "token.h"
 #include "util.h"
